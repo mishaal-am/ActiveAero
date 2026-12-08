@@ -1,0 +1,4 @@
+*.png
+*.csv
+!docs/*.png
+__pycache__/

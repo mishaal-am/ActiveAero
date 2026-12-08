@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Active Aero Wiring</title>
+<meta name="claude:search" content="Wiring diagram for an Arduino Nano active airbrake: MPU6050 accelerometer, MG996R servo on a 6 V buck supply, push button and HX711 load cell, all powered from a 2S battery. A schematic drawing with labelled wires, a pin-by-pin connection table and a power checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm technical plate, a bench reference you keep open while soldering
+   IDEA: an engineering schematic sheet with a title block
+   PICTURE: the full circuit drawn large, every wire labelled on the drawing
+   COLOUR and TYPE: white sheet, ink, carmine for power, prussian for signal; Literata
+   LAYOUT: title, schematic, pin table, power checklist */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--mute:light-dark(#5a6070,#9aa1b0);--line:light-dark(#d9dce3,#2a2f3a);--pow:light-dark(#c1121f,#ff5a63);--sig:light-dark(#0b4f8a,#6fb0ff);--gnd:light-dark(#10131a,#c9cdd6);--box:light-dark(#f6f7f9,#171b22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:600;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:600;margin:0 0 14px}
+p{max-width:70ch}.mute{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:20px}
+.tb{font-size:13px;color:var(--mute);text-align:right;line-height:1.5}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;margin:0 0 12px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:26px;height:0;border-top:3px solid}
+.sheet{border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.sheet svg{display:block;width:100%;height:auto;min-width:720px}
+svg text{font-family:Literata,Georgia,serif;fill:var(--ink)}
+.bx{fill:var(--box);stroke:var(--ink);stroke-width:1.5}
+.t{font-size:17px;font-weight:600}.s{font-size:13px;fill:var(--mute)}.pl{font-size:13px}
+.w{fill:none;stroke-width:2.5;stroke-linejoin:round}
+.p{stroke:var(--pow)}.g{stroke:var(--gnd)}.q{stroke:var(--sig)}.q2{stroke:var(--sig);stroke-dasharray:7 4}
+.d{fill:var(--ink)}.pin{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.wl{font-size:12px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.pw{fill:var(--pow)}.sg{fill:var(--sig)}
+</style>
+<section class="band">
+  <div class="head">
+    <div>
+      <h1>Active aero airbrake: wiring</h1>
+      <p class="mute" style="margin:0">Matches ActiveAero.ino. Pins: MPU6050 on A4/A5, servo D9, button D2, HX711 D4/D5.</p>
+    </div>
+    <div class="tb">Sheet 1 of 1<br>Arduino Nano · 2S Li-ion · 6 V servo rail</div>
+  </div>
+  <div class="key">
+    <span><i style="border-color:var(--pow)"></i>Power</span>
+    <span><i style="border-color:var(--gnd)"></i>Ground (one shared bus)</span>
+    <span><i style="border-color:var(--sig)"></i>Signal</span>
+    <span><i style="border-color:var(--sig);border-top-style:dashed"></i>Wind-test only (HX711)</span>
+  </div>
+  <div class="sheet scroll">
+  <svg viewBox="60 95 940 555" role="img" aria-label="Schematic: Arduino Nano connected to MPU6050, servo, button, HX711, battery and buck converter">
+    <!-- 5V feed to HX711 (drawn first, under boxes) -->
+    <polyline class="w p" points="330,280 330,120 975,120 975,275 940,275"/>
+    <text class="wl pw" x="640" y="113">5 V from Nano to HX711 VCC</text>
+
+    <!-- MPU6050 -->
+    <rect class="bx" x="90" y="160" width="180" height="180" rx="6"/>
+    <text class="t" x="105" y="188">MPU6050</text><text class="s" x="105" y="207">GY-521 board</text>
+    <text class="pl" x="200" y="204">SDA</text><text class="pl" x="200" y="244">SCL</text>
+    <text class="pl" x="200" y="284">VCC</text><text class="pl" x="200" y="324">GND</text>
+    <!-- Battery -->
+    <rect class="bx" x="90" y="425" width="180" height="95" rx="6"/>
+    <text class="t" x="105" y="453">2S Li-ion</text><text class="s" x="105" y="472">7.4 V nominal</text>
+    <text class="pl" x="235" y="459">+</text><text class="pl" x="235" y="499">−</text>
+    <!-- Nano -->
+    <rect class="bx" x="400" y="150" width="200" height="320" rx="6"/>
+    <text class="t" x="440" y="315">Arduino</text><text class="t" x="440" y="336">Nano</text>
+    <text class="pl" x="410" y="204">A4 / SDA</text><text class="pl" x="410" y="244">A5 / SCL</text>
+    <text class="pl" x="410" y="284">5V</text><text class="pl" x="410" y="364">GND</text><text class="pl" x="410" y="424">VIN</text>
+    <text class="pl" x="568" y="204">D2</text><text class="pl" x="568" y="264">D4</text>
+    <text class="pl" x="568" y="304">D5</text><text class="pl" x="568" y="364">D9</text><text class="pl" x="555" y="434">GND</text>
+    <!-- Buck -->
+    <rect class="bx" x="420" y="515" width="170" height="70" rx="6"/>
+    <text class="t" x="435" y="542">LM2596 buck</text><text class="s" x="435" y="561">set to 6.0 V first</text>
+    <!-- Button -->
+    <rect class="bx" x="790" y="160" width="130" height="70" rx="6"/>
+    <text class="t" x="805" y="188">Button</text><text class="s" x="805" y="207">to GND</text>
+    <!-- HX711 -->
+    <rect class="bx" x="760" y="245" width="180" height="100" rx="6"/>
+    <text class="t" x="815" y="268">HX711</text>
+    <text class="pl" x="770" y="264">DT</text><text class="pl" x="770" y="304">SCK</text>
+    <text class="s" x="770" y="334">load cell</text>
+    <text class="pl" x="905" y="279">VCC</text><text class="pl" x="905" y="324">GND</text>
+    <!-- Servo -->
+    <rect class="bx" x="760" y="385" width="180" height="115" rx="6"/>
+    <text class="t" x="835" y="412">MG996R</text><text class="s" x="835" y="431">servo</text>
+    <text class="pl" x="770" y="414">SIG</text><text class="pl" x="770" y="449">+</text><text class="pl" x="770" y="484">−</text>
+
+    <!-- MPU to Nano -->
+    <line class="w q" x1="270" y1="200" x2="400" y2="200"/>
+    <line class="w q" x1="270" y1="240" x2="400" y2="240"/>
+    <polyline class="w p" points="270,280 400,280"/>
+    <polyline class="w g" points="270,320 350,320 350,360 400,360"/>
+    <!-- Battery -->
+    <polyline class="w p" points="270,455 340,455 340,420 400,420"/>
+    <text class="wl pw" x="345" y="445">7.4 V</text>
+    <polyline class="w p" points="300,455 300,550 420,550"/>
+    <polyline class="w g" points="270,495 285,495 285,610"/>
+    <!-- Buck -->
+    <line class="w g" x1="505" y1="585" x2="505" y2="610"/>
+    <polyline class="w p" points="590,545 700,545 700,450 760,450"/>
+    <text class="wl pw" x="598" y="530">6 V servo rail</text>
+    <polyline class="w g" points="590,575 620,575 620,610"/>
+    <!-- Nano right side -->
+    <line class="w q" x1="600" y1="200" x2="790" y2="200"/>
+    <line class="w q2" x1="600" y1="260" x2="760" y2="260"/>
+    <line class="w q2" x1="600" y1="300" x2="760" y2="300"/>
+    <polyline class="w q" points="600,360 680,360 680,415 760,415"/>
+    <text class="wl sg" x="612" y="352">PWM</text>
+    <polyline class="w g" points="600,430 645,430 645,610"/>
+    <!-- Servo ground + capacitor -->
+    <polyline class="w g" points="760,485 720,485 720,610"/>
+    <line class="w g" x1="740" y1="450" x2="740" y2="462"/><line class="w g" x1="740" y1="472" x2="740" y2="485"/>
+    <line class="w g" x1="728" y1="462" x2="752" y2="462" style="stroke-width:3"/><line class="w g" x1="728" y1="472" x2="752" y2="472" style="stroke-width:3"/>
+    <text class="wl" x="706" y="440">1000 µF</text>
+    <!-- Button + HX711 ground -->
+    <polyline class="w g" points="920,215 960,215 960,610"/>
+    <line class="w g" x1="940" y1="320" x2="960" y2="320"/>
+    <!-- Ground bus -->
+    <line class="w g" x1="285" y1="610" x2="960" y2="610"/>
+    <text class="wl" x="290" y="636">Common ground bus: battery −, buck −, Nano, servo, sensors</text>
+
+    <!-- junction dots -->
+    <g class="d"><circle cx="330" cy="280" r="4.5"/><circle cx="300" cy="455" r="4.5"/><circle cx="740" cy="450" r="4.5"/><circle cx="740" cy="485" r="4.5"/><circle cx="960" cy="320" r="4.5"/>
+    <circle cx="505" cy="610" r="4.5"/><circle cx="620" cy="610" r="4.5"/><circle cx="645" cy="610" r="4.5"/><circle cx="720" cy="610" r="4.5"/></g>
+  </svg>
+  </div>
+  <p class="mute">Drawing scrolls sideways on a phone. Pin order on your GY-521, HX711 and buck board may differ from the drawing: match by the printed labels.</p>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap;color:#fff}
+.tp{background:var(--pow)}.ts{background:var(--sig)}.tg{background:var(--gnd);color:var(--bg)}
+</style>
+<section class="band" style="padding-top:0">
+  <h2>Connection table</h2>
+  <table class="stack">
+    <thead><tr><th>From</th><th>To</th><th>Type</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>MPU6050 SDA</td><td>Nano A4</td><td><span class="tag ts">I2C</span></td><td>Board has its own pull-up resistors</td></tr>
+      <tr><td>MPU6050 SCL</td><td>Nano A5</td><td><span class="tag ts">I2C</span></td><td>Keep these two wires short and twisted</td></tr>
+      <tr><td>MPU6050 VCC</td><td>Nano 5V</td><td><span class="tag tp">5 V</span></td><td>GY-521 has an onboard 3.3 V regulator</td></tr>
+      <tr><td>Button</td><td>Nano D2 and GND</td><td><span class="tag ts">Input</span></td><td>Uses the internal pull-up, no resistor needed</td></tr>
+      <tr><td>Servo SIG</td><td>Nano D9</td><td><span class="tag ts">PWM</span></td><td>Orange or yellow servo wire</td></tr>
+      <tr><td>Servo +</td><td>Buck OUT+ (6.0 V)</td><td><span class="tag tp">6 V</span></td><td>Red servo wire. Never from the Nano's 5V pin</td></tr>
+      <tr><td>Servo −</td><td>Ground bus</td><td><span class="tag tg">GND</span></td><td>Brown servo wire. 1000 µF capacitor across + and −</td></tr>
+      <tr><td>Battery +</td><td>Nano VIN and Buck IN+</td><td><span class="tag tp">7.4 V</span></td><td>Add a switch and a 3 A fuse in this line</td></tr>
+      <tr><td>Battery −</td><td>Ground bus</td><td><span class="tag tg">GND</span></td><td>Buck IN− and OUT− also go here</td></tr>
+      <tr><td>HX711 DT</td><td>Nano D4</td><td><span class="tag ts">Data</span></td><td>Wind test only</td></tr>
+      <tr><td>HX711 SCK</td><td>Nano D5</td><td><span class="tag ts">Clock</span></td><td>Wind test only</td></tr>
+      <tr><td>HX711 VCC / GND</td><td>Nano 5V / ground bus</td><td><span class="tag tp">5 V</span></td><td>Load cell: red E+, black E−, white A−, green A+ (colours vary by maker)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+ol{margin:0;padding-left:1.3em}li{margin:0 0 10px}
+.warn{border-left:4px solid var(--pow);padding:4px 0 4px 16px}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="cols">
+    <div>
+      <h2>Power-up order</h2>
+      <ol>
+        <li>Before connecting anything, power the buck from the battery and turn its screw until a multimeter reads <b>6.0 V</b> on OUT.</li>
+        <li>Bench-test over USB first, with the servo on the buck rail and the grounds joined.</li>
+        <li>Keep the rig still for the first second after power-up while the code calibrates.</li>
+        <li>Open Serial Monitor at 115200 and check that <code>a_raw_g</code> goes positive when you jerk the rig to a stop.</li>
+        <li>Disconnect USB before running on the battery and VIN.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Why it's wired this way</h2>
+      <p class="warn">The MG996R can draw over 1 A when it starts moving. On the Nano's 5V pin that resets the board in the middle of a run, so the servo gets its own 6 V rail.</p>
+      <p>Every ground meets on one bus. Without a shared ground the servo's PWM signal has no reference and the servo jitters.</p>
+      <p>The 1000 µF capacitor smooths the dip when the servo starts and keeps the MPU6050 readings clean while the flap moves.</p>
+    </div>
+  </div>
+</section>
+</body>
+</html>
