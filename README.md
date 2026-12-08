@@ -43,6 +43,9 @@ A design and simulation study of a miniature active aerodynamic system inspired 
 
 ## Mechanical design (Autodesk Fusion)
 
+![CAD model, stowed and deployed](docs/cad_iso.png)
+![Side view of the linkage, endplates hidden](docs/cad_side.png)
+
 - **Flap:** NACA 0015, 60 mm chord, 150 mm span, pivot at quarter chord.
 - **Frame:** two 3 mm endplates and a base plate; the servo-side endplate carries the MG996R.
 - **Linkage:** 16 mm horn and 14 mm servo arm, both at −30° when stowed, 79.5 mm pushrod. A horn pointing straight down would start near the toggle position (transmission angle ≈0°) and bind; angling it 30° keeps the angle above 54°.
