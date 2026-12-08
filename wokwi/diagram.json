@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "author": "mishaal-am",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-arduino-nano",
+      "id": "nano",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "imu",
+      "top": -125,
+      "left": -30,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo",
+      "top": -150,
+      "left": 170,
+      "attrs": {
+        "hornColor": "#c1121f"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn",
+      "top": 95,
+      "left": 200,
+      "attrs": {
+        "color": "blue",
+        "label": "Manual"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led",
+      "top": 90,
+      "left": -60,
+      "attrs": {
+        "color": "red",
+        "label": "Deployed"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 150,
+      "left": -70,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "imu:VCC",
+      "nano:5V",
+      "red",
+      []
+    ],
+    [
+      "imu:GND",
+      "nano:GND.1",
+      "black",
+      []
+    ],
+    [
+      "imu:SDA",
+      "nano:A4",
+      "blue",
+      []
+    ],
+    [
+      "imu:SCL",
+      "nano:A5",
+      "green",
+      []
+    ],
+    [
+      "servo:PWM",
+      "nano:9",
+      "orange",
+      []
+    ],
+    [
+      "servo:V+",
+      "nano:5V",
+      "red",
+      []
+    ],
+    [
+      "servo:GND",
+      "nano:GND.2",
+      "black",
+      []
+    ],
+    [
+      "btn:1.l",
+      "nano:2",
+      "purple",
+      []
+    ],
+    [
+      "btn:2.l",
+      "nano:GND.2",
+      "black",
+      []
+    ],
+    [
+      "nano:13",
+      "led:A",
+      "red",
+      []
+    ],
+    [
+      "led:C",
+      "r1:1",
+      "black",
+      []
+    ],
+    [
+      "r1:2",
+      "nano:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}

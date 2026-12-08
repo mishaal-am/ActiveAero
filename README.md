@@ -1,13 +1,33 @@
 # Active Aero: accelerometer-triggered airbrake
 
-A miniature active aerodynamic system inspired by F1's DRS and hypercar airbrakes. A NACA 0015 flap on a 3 mm pivot is driven by an MG996R servo through a pushrod linkage. An MPU6050 accelerometer detects hard braking and deploys the flap automatically; a filter and hold-time logic reject bumps.
+A design and simulation study of a miniature active aerodynamic system inspired by F1's DRS and hypercar airbrakes. A NACA 0015 flap on a 3 mm pivot is driven by a servo through a pushrod linkage. An MPU6050 accelerometer detects hard braking and deploys the flap automatically, while filtering rejects bumps.
 
-> **Results** *(fill in after testing)*
-> - Trigger latency: **___ ms** (accelerometer threshold to servo command), **___ ms** to full deployment (240 fps video)
-> - Drag increase when deployed: **___ %** (**___ N** at fan speed ___)
-> - False triggers on bump-only runs: **___** filtered vs **___** unfiltered (**___ %** reduction)
+**Status:** designed in Autodesk Fusion, firmware written and run in the Wokwi Arduino simulator, trigger logic and aerodynamics evaluated in Python. Not yet built in hardware. All results below are simulated or calculated.
 
-![demo](docs/demo.gif) <!-- add a GIF of the flap deploying -->
+<p align="center"><img src="docs/linkage.gif" width="300" alt="Linkage animation: servo arm, pushrod and flap"></p>
+
+## Results
+
+| Metric | Result | Source |
+|---|---|---|
+| Braking events detected | **901 / 901 (100%)** | Monte Carlo, 500 rides × 60 s (8.3 h) |
+| False triggers vs raw threshold | **16 vs 3,654 (99.6% fewer)** | same |
+| Trigger latency, braking onset → servo command | **210 ms median**, 287 ms 95th percentile | same |
+| Onset → flap fully deployed | **≈370 ms** (adds 161 ms MG996R travel) | same + servo datasheet speed |
+| Drag, stowed → deployed (60°) | **×42**, 0.03 N → 1.3 N at 54 km/h (range 1.1–1.6 N) | textbook plate/airfoil model |
+| Servo torque margin | **×23** (MG996R), ×4 (SG90) at 90 km/h worst case | hinge-moment estimate |
+| Linkage transmission angle | **54°–86°** over full travel | four-bar analysis |
+| Collisions | none, at 0–90° flap and 5 linkage poses | Fusion interference analysis |
+
+![Simulated ride](docs/sim_example_run.png)
+
+**Design trade-off.** The 100 ms deploy hold is what rejects bumps. Shorter holds react faster but fire on potholes; longer holds add latency for no gain. 100 ms is the knee of the curve:
+
+![Hold time trade-off](docs/sim_tradeoff.png)
+
+**Aerodynamics.** At 60° the flap is mostly separated flow, CD ≈ 1.06 (nominal). The added deceleration is meaningful for a light, fast vehicle (≈0.25 g for a 1.5 kg RC car at 90 km/h) and negligible on a bicycle (0.0005 g). That scaling with speed squared is why full-size airbrakes only appear on hypercars at 200+ km/h.
+
+![Drag estimate](docs/aero_drag.png)
 
 ## How it works
 
@@ -23,66 +43,44 @@ A miniature active aerodynamic system inspired by F1's DRS and hypercar airbrake
 
 - **Flap:** NACA 0015, 60 mm chord, 150 mm span, pivot at quarter chord.
 - **Frame:** two 3 mm endplates and a base plate; the servo-side endplate carries the MG996R.
-- **Linkage:** 16 mm horn and 14 mm servo arm, both at −30° when stowed, 79.5 mm pushrod. Transmission angle stays between 54° and 86° over the full travel (90° ideal, below ~40° binds).
-- **Checks:** interference analysis at 0–90° flap angle and at five linkage poses, no collisions.
-
-Servo rotation vs flap angle (from `cad/linkage_study.py`):
+- **Linkage:** 16 mm horn and 14 mm servo arm, both at −30° when stowed, 79.5 mm pushrod. A horn pointing straight down would start near the toggle position (transmission angle ≈0°) and bind; angling it 30° keeps the angle above 54°.
 
 | Servo (° from stowed) | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 |
 |---|---|---|---|---|---|---|---|---|
 | Flap (°) | 0 | 8.8 | 17.7 | 26.5 | 35.3 | 43.9 | 52.4 | 60.5 |
 
+## Try it
+
+- **Firmware in the browser:** create a new Arduino Nano project on [wokwi.com](https://wokwi.com), paste `wokwi/sketch.ino`, `wokwi/diagram.json` and `wokwi/libraries.txt`, press play. Click the MPU6050 and raise the X acceleration above 0.35 g to deploy the flap; press the button for manual mode.
+- **Simulations:** `pip install numpy matplotlib`, then in `sim/`: `python trigger_sim.py`, `python aero_estimate.py`, `python linkage_anim.py`.
+- **CAD:** run `cad/build_airbrake.py` from Fusion's Text Commands (Py mode) to rebuild the parametric assembly.
+
 ## Repository
 
 ```
-cad/
-  build_airbrake.py     Fusion API script: builds the full parametric assembly
-  linkage_study.py      four-bar analysis: servo angle -> flap angle, transmission angle
-  stl/                  print files: flap, endplates, base plate, servo arm
-firmware/
-  ActiveAero/           main sketch: trigger, filter, button, logging
-  WindTest/             load-cell drag test, stowed vs deployed
-analysis/
-  analyze.py            logger + reports: trigger latency, false triggers, drag
-docs/
-  wiring.html           wiring diagram and connection table
+cad/        build_airbrake.py (Fusion API), linkage_study.py, stl/ print files
+firmware/   ActiveAero (trigger, filter, button, logging), WindTest (load-cell drag test)
+wokwi/      the same firmware + circuit for the Wokwi simulator
+sim/        trigger_sim.py (Monte Carlo), aero_estimate.py, linkage_anim.py
+analysis/   analyze.py: reports for real hardware logs
+docs/       wiring diagram, plots, animation
 ```
 
-## Bill of materials
+## Assumptions and limits
 
-Prices are rough Indian online prices in December 2026; they vary by seller.
+- Ride model: Gaussian road/sensor noise (0.03 g), 6–14 bumps per minute (0.4–1.5 g, 15–60 ms), 1–4 speed-breaker slowdowns (0.25–0.6 g, 60–250 ms), 1–3 hard braking events (0.4–0.8 g, 0.8–3 s). Real roads will differ; the logic should be re-tuned on real logs.
+- Aerodynamics are hand-calculation estimates (low-Re CD0 = 0.025, broadside CD 1.2–1.7 for AR 2.5 with endplates), not CFD or wind-tunnel data.
+- Servo speed from the MG996R datasheet (0.14 s/60° at 6 V); clones vary.
 
-| Part | Qty | Approx. price |
-|---|---|---|
-| Arduino Nano (or Uno) | 1 | ₹250–450 |
-| MPU6050 GY-521 | 1 | ₹150–280 |
-| MG996R metal-gear servo (180°) | 1 | ₹300–500 |
-| HX711 + 5 kg bar load cell | 1 | ₹140–350 |
-| LM2596 buck converter | 1 | ₹80–150 |
-| 2S Li-ion pack + holder, switch, 3 A fuse | 1 | ₹300–600 |
-| 1000 µF 16 V capacitor, push button, wires | – | ₹50–100 |
-| 3 mm steel rod (pivot), 1.5 mm steel wire (pushrod), M4 screws | – | ₹100–200 |
-| PLA/PETG for printing | ~100 g | ₹100–200 |
+## Building it in hardware
 
-Make sure the servo is the **180°** MG996R, not the 360° continuous-rotation version.
+The repo is ready for a physical build: STL files, wiring diagram (`docs/wiring.html`), a load-cell wind-test sketch and `analysis/analyze.py` to turn real logs into the same metrics. A minimal build (Nano, MPU6050, SG90 micro servo) costs roughly ₹500–700; the hinge-moment estimate shows an SG90 has enough torque.
 
-## Build
-
-1. **Print** the flap (lying flat, span along the bed), both endplates (3–4 walls) and the base plate. Drill the pivot holes to 3.2 mm and the servo holes to 4.2 mm.
-2. **Measure your servo** (flange-to-arm height, shaft position) and adjust `HORN_Z` / `SHAFT` in `cad/build_airbrake.py` if needed.
-3. **Assemble:** pivot rod through endplates and flap; servo into the cutout; bend the pushrod to 79.5 mm between Z-bends.
-4. **Wire** per `docs/wiring.html`. Set the buck to 6.0 V before connecting the servo.
-5. **Calibrate:** upload `ActiveAero.ino`, set `SERVO_STOW` so the flap is flat, set `FWD_AXIS`/`FWD_SIGN` so braking reads positive.
-
-## Test plan
-
-| Test | How | Output |
-|---|---|---|
-| Bench | Button toggles flap; jerk the rig to a stop by hand | Basic function |
-| Wind | `WindTest.ino`, rig on the load cell in front of a fan, 5 cycles of 8 s stowed / 8 s deployed | `python analyze.py wind wind1.csv` → drag increase |
-| Bumps only | Ride over bumps with no braking | `python analyze.py report bumps1.csv` → false-trigger reduction |
-| Braking | Hard stops, film at 240 fps | Trigger latency + mechanical deploy time |
-
-## Safety
-
-Bench-test first. Keep fingers clear of the linkage while powered. The servo runs from its own 6 V rail with a shared ground. Don't use this on a public road.
+| Part | Approx. price (India, Dec 2026) |
+|---|---|
+| Arduino Nano | ₹250–450 |
+| MPU6050 GY-521 | ₹150–280 |
+| MG996R servo, 180° version (or SG90) | ₹300–500 (SG90 much less) |
+| HX711 + 5 kg load cell (wind test) | ₹140–350 |
+| LM2596 buck, 2S Li-ion, switch, fuse, 1000 µF cap | ₹450–850 |
+| 3 mm rod, 1.5 mm wire, M4 screws, filament | ₹200–400 |
