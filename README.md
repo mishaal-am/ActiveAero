@@ -2,6 +2,8 @@
 
 A design and simulation study of a miniature active aerodynamic system inspired by F1's DRS and hypercar airbrakes. A NACA 0015 flap on a 3 mm pivot is driven by a servo through a pushrod linkage. An MPU6050 accelerometer detects hard braking and deploys the flap automatically, while filtering rejects bumps.
 
+**[▶ Run the firmware in your browser (Wokwi)](https://wokwi.com/projects/482858995721723905)** · press play, click the MPU6050 and raise X acceleration above 0.35 g
+
 **Status:** designed in Autodesk Fusion, firmware written and run in the Wokwi Arduino simulator, trigger logic and aerodynamics evaluated in Python. Not yet built in hardware. All results below are simulated or calculated.
 
 <p align="center"><img src="docs/linkage.gif" width="300" alt="Linkage animation: servo arm, pushrod and flap"></p>
@@ -51,7 +53,7 @@ A design and simulation study of a miniature active aerodynamic system inspired 
 
 ## Try it
 
-- **Firmware in the browser:** create a new Arduino Nano project on [wokwi.com](https://wokwi.com), paste `wokwi/sketch.ino`, `wokwi/diagram.json` and `wokwi/libraries.txt`, press play. Click the MPU6050 and raise the X acceleration above 0.35 g to deploy the flap; press the button for manual mode.
+- **Firmware in the browser:** open the [Wokwi project](https://wokwi.com/projects/482858995721723905) and press play. Click the MPU6050 and raise the X acceleration above 0.35 g to deploy the flap; press the button for manual mode. The same files are in `wokwi/`.
 - **Simulations:** `pip install numpy matplotlib`, then in `sim/`: `python trigger_sim.py`, `python aero_estimate.py`, `python linkage_anim.py`.
 - **CAD:** run `cad/build_airbrake.py` from Fusion's Text Commands (Py mode) to rebuild the parametric assembly.
 
